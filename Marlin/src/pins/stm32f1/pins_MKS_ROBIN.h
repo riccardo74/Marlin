@@ -266,8 +266,11 @@
     #define X_SERIAL_RX_PIN      X_SERIAL_TX_PIN
     #define Y_SERIAL_TX_PIN                 PF9   // SERVO2_PIN -- XS2 - 5
     #define Y_SERIAL_RX_PIN      Y_SERIAL_TX_PIN
-    #define Z_SERIAL_TX_PIN                 PA1   // SERVO1_PIN -- XS1 - 6
-    #define Z_SERIAL_RX_PIN      Z_SERIAL_TX_PIN
+    #define Z1_SERIAL_TX_PIN                 PA1   // SERVO1_PIN -- XS1 - 6
+    #define Z1_SERIAL_RX_PIN      Z_SERIAL_TX_PIN
+    #define Z2_SERIAL_TX_PIN                 PA5   // SERVO1_PIN -- XS1 - 6
+    #define Z2_SERIAL_RX_PIN      Z_SERIAL_TX_PIN
+    
     #define E0_SERIAL_TX_PIN                PC3   // SERVO0_PIN -- XS1 - 5
     #define E0_SERIAL_RX_PIN    E0_SERIAL_TX_PIN
     #define TMC_BAUD_RATE                  19200

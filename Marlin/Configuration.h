@@ -151,10 +151,10 @@
 //#define X_DRIVER_TYPE  TMC2208_STANDALONE
 #define Y_DRIVER_TYPE  TERN(SAPPHIRE_PLUS_TMC_UART,TMC2209,TMC2209_STANDALONE)
 //#define Y_DRIVER_TYPE  TMC2208_STANDALONE
-#define Z_DRIVER_TYPE  DRV8825
+#define Z_DRIVER_TYPE  TERN(SAPPHIRE_PLUS_TMC_UART,TMC2209,TMC2209_STANDALONE)
 //#define X2_DRIVER_TYPE A4988
 //#define Y2_DRIVER_TYPE A4988
-#define Z2_DRIVER_TYPE DRV8825
+#define Z2_DRIVER_TYPE TERN(SAPPHIRE_PLUS_TMC_UART,TMC2209,TMC2209_STANDALONE)
 //#define Z3_DRIVER_TYPE A4988
 //#define Z4_DRIVER_TYPE A4988
 //#define I_DRIVER_TYPE  A4988
@@ -1181,9 +1181,10 @@
  * Endstop "Hit" State
  * Set to the state (HIGH or LOW) that applies to each endstop.
  */
+#define X_MIN_ENDSTOP_HIT_STATE HIGH
 #define X_MAX_ENDSTOP_HIT_STATE HIGH
 #define Y_MIN_ENDSTOP_HIT_STATE HIGH
-#define Y_MAX_ENDSTOP_HIT_STATE LOW
+#define Y_MAX_ENDSTOP_HIT_STATE HIGH
 #define Z_MIN_ENDSTOP_HIT_STATE HIGH
 //#define Z_MIN_ENDSTOP_HIT_STATE DISABLED(SAPPHIRE_PLUS_BLTOUCH) // Set to true to invert the logic of the endstop.
 #define Z_MAX_ENDSTOP_HIT_STATE HIGH
@@ -1207,12 +1208,14 @@
 #define X_SERIAL_RX_PIN                   PA9
 #define Y_SERIAL_TX_PIN                   PA10  // Wifi RX
 #define Y_SERIAL_RX_PIN                   PA10
-#define Z_SERIAL_TX_PIN                   PC13  // WIFI IO0
-#define Z_SERIAL_RX_PIN                   PC13
-#define E0_SERIAL_TX_PIN                  PE5   // MAX31855 CS
-#define E0_SERIAL_RX_PIN                  PE5
-#define E1_SERIAL_TX_PIN                  PC7   // WIFI IO1
-#define E1_SERIAL_RX_PIN                  PC7
+#define Z_SERIAL_TX_PIN                   PC7  // WIFI IO0
+#define Z_SERIAL_RX_PIN                   PC7
+#define Z2_SERIAL_TX_PIN                   PA5  // WIFI 
+#define Z2_SERIAL_RX_PIN                   PA5
+#define E0_SERIAL_TX_PIN                  PC13   // MAX31855 CS
+#define E0_SERIAL_RX_PIN                  PC13
+//#define E1_SERIAL_TX_PIN                  PC7   // WIFI IO1
+//#define E1_SERIAL_RX_PIN                  PC7
 #define TMC_BAUD_RATE                     19200 // Reduced to improve software serial reliability
 #endif
 
@@ -1770,7 +1773,7 @@
 // Invert the stepper direction. Change (or reverse the motor connector) if an axis goes the wrong way.
 #define INVERT_X_DIR true
 #define INVERT_Y_DIR true
-#define INVERT_Z_DIR false
+#define INVERT_Z_DIR true
 //#define INVERT_I_DIR false
 //#define INVERT_J_DIR false
 //#define INVERT_K_DIR false
@@ -1812,7 +1815,7 @@
 
 // Direction of endstops when homing; 1=MAX, -1=MIN
 // :[-1,1]
-#define X_HOME_DIR -1
+#define X_HOME_DIR 1
 #define Y_HOME_DIR 1
 #define Z_HOME_DIR -1
 //#define I_HOME_DIR -1
