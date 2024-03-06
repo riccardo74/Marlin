@@ -167,9 +167,9 @@
   #define MT_DET_2_PIN                      PE6
   #define MT_DET_PIN_STATE                  LOW
 
-  #define WIFI_IO0_PIN                      PC13
-  #define WIFI_IO1_PIN                      PC7
-  #define WIFI_RESET_PIN                    PA5
+//  #define WIFI_IO0_PIN                      PC13
+//  #define WIFI_IO1_PIN                      PC7
+//  #define WIFI_RESET_PIN                    PA5
 #else
   //#define POWER_LOSS_PIN                  PA2   // PW_DET
   //#define PS_ON_PIN                       PB2   // PW_OFF
