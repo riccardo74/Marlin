@@ -1220,7 +1220,7 @@
 
 // @section motion
 
-#define AXIS_RELATIVE_MODES { false, false, false, false }
+#define AXIS_RELATIVE_MODES { false, false, false }  // Hoven: EXTRUDERS 0
 
 // Add a Duplicate option for well-separated conjoined nozzles
 //#define MULTI_NOZZLE_DUPLICATION
@@ -1471,7 +1471,7 @@
 // @section lcd
 
 #if HAS_MANUAL_MOVE_MENU
-  #define MANUAL_FEEDRATE { 50*60, 50*60, 4*60, 2*60 } // (mm/min) Feedrates for manual moves along X, Y, Z, E from panel
+  #define MANUAL_FEEDRATE { 50*60, 50*60, 4*60 } // (mm/min) Feedrates for manual moves along X, Y, Z, E from panel
   #define FINE_MANUAL_MOVE 0.025    // (mm) Smallest manual move (< 0.1mm) applying to Z on most machines
   #if IS_ULTIPANEL
     #define MANUAL_E_MOVES_RELATIVE // Display extruder move distance rather than "position"
@@ -4021,22 +4021,25 @@
   #define CUSTOM_MENU_MAIN_SCRIPT_RETURN     // Return to status screen after a script
   #define CUSTOM_MENU_MAIN_ONLY_IDLE         // Only show custom menu when the machine is idle
 
-  #define HOVEN_PROG(T,SEC,MSG,END) "M75\nM140 S" #T "\nM0 S" #SEC " " MSG "\nM140 S0\nM77\nM117 " END
+  // Salita a gradini (fusibile termico 115C): prima fino a T1 = T-12 e attesa,
+  // l'inerzia porta il forno vicino a T senza superarlo; poi ultimo tratto fino a T.
+  // Il timer del programma (M0) parte solo quando il forno e' in temperatura.
+  #define HOVEN_PROG(T1,T,SEC,MSG,END) "M75\nM117 Riscaldo " #T "C\nM140 S" #T1 "\nM190 S" #T1 "\nM140 S" #T "\nM190 S" #T "\nM0 S" #SEC " " MSG "\nM140 S0\nM77\nM117 " END
 
   #define MAIN_MENU_ITEM_1_DESC "PLA 50C 4h"
-  #define MAIN_MENU_ITEM_1_GCODE HOVEN_PROG(50, 14400, "Essicca PLA 50C 4h", "PLA finito")
+  #define MAIN_MENU_ITEM_1_GCODE HOVEN_PROG(38, 50, 14400, "Essicca PLA 50C 4h", "PLA finito")
   #define MAIN_MENU_ITEM_1_CONFIRM
 
   #define MAIN_MENU_ITEM_2_DESC "PETG 65C 4h"
-  #define MAIN_MENU_ITEM_2_GCODE HOVEN_PROG(65, 14400, "Essicca PETG 65C 4h", "PETG finito")
+  #define MAIN_MENU_ITEM_2_GCODE HOVEN_PROG(53, 65, 14400, "Essicca PETG 65C 4h", "PETG finito")
   #define MAIN_MENU_ITEM_2_CONFIRM
 
   #define MAIN_MENU_ITEM_3_DESC "ABS 80C 4h"
-  #define MAIN_MENU_ITEM_3_GCODE HOVEN_PROG(80, 14400, "Essicca ABS 80C 4h", "ABS finito")
+  #define MAIN_MENU_ITEM_3_GCODE HOVEN_PROG(68, 80, 14400, "Essicca ABS 80C 4h", "ABS finito")
   #define MAIN_MENU_ITEM_3_CONFIRM
 
   #define MAIN_MENU_ITEM_4_DESC "Silice 95C 4h"
-  #define MAIN_MENU_ITEM_4_GCODE HOVEN_PROG(95, 14400, "Rigenera silice 95C", "Silice finita")
+  #define MAIN_MENU_ITEM_4_GCODE HOVEN_PROG(83, 95, 14400, "Rigenera silice 95C", "Silice finita")
   #define MAIN_MENU_ITEM_4_CONFIRM
 
   #define MAIN_MENU_ITEM_5_DESC "Spegni forno"
@@ -4124,10 +4127,10 @@
  * Host Prompt Support enables Marlin to use the host for user prompts so
  * filament runout and other processes can be managed from the host side.
  */
-//#define HOST_ACTION_COMMANDS
+#define HOST_ACTION_COMMANDS   // Hoven: OctoPrint mostra i programmi in corso e li puo terminare
 #if ENABLED(HOST_ACTION_COMMANDS)
   //#define HOST_PAUSE_M76                // Tell the host to pause in response to M76
-  //#define HOST_PROMPT_SUPPORT           // Initiate host prompts to get user feedback
+  #define HOST_PROMPT_SUPPORT             // Initiate host prompts to get user feedback
   #if ENABLED(HOST_PROMPT_SUPPORT)
     //#define HOST_STATUS_NOTIFICATIONS   // Send some status messages to the host as notifications
   #endif

@@ -689,7 +689,9 @@ volatile bool Temperature::raw_temps_ready = false;
     #else
       #define C_TERN(T,A,B) (B)
     #endif
-    #if ENABLED(PIDTEMPBED)
+    #if ENABLED(PIDTEMPBED) && !HAS_HOTEND
+      #define B_TERN(T,A,B) (A) // No hotends: always the bed
+    #elif ENABLED(PIDTEMPBED)
       #define B_TERN(T,A,B) ((T) ? (A) : (B))
     #else
       #define B_TERN(T,A,B) (B)
@@ -707,7 +709,9 @@ volatile bool Temperature::raw_temps_ready = false;
       #else
         #define C_GTV(T,A,B) (B)
       #endif
-      #if ALL(THERMAL_PROTECTION_BED, PIDTEMPBED)
+      #if ALL(THERMAL_PROTECTION_BED, PIDTEMPBED) && !HAS_HOTEND
+        #define B_GTV(T,A,B) (A) // No hotends: always the bed
+      #elif ALL(THERMAL_PROTECTION_BED, PIDTEMPBED)
         #define B_GTV(T,A,B) ((T) ? (A) : (B))
       #else
         #define B_GTV(T,A,B) (B)
