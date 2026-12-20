@@ -30,6 +30,30 @@
 
 char gcode_macros[GCODE_MACROS_SLOTS][GCODE_MACROS_SLOT_SIZE + 1] = {{ 0 }};
 
+#if ENABLED(HOVEN_PROGRAMS)
+  // Hoven: built-in oven programs for empty slots M810-M813. They run inside Marlin,
+  // so they always finish (and switch the heater off) even without a host.
+  // M108 (emergency parser) aborts: heater off, timer stopped.
+  bool hoven_abort = false;
+
+  static void hoven_run(FSTR_P const fprog) {
+    hoven_abort = false;
+    char buf[MAX_CMD_SIZE];
+    PGM_P p = FTOP(fprog);
+    while (pgm_read_byte(p)) {
+      uint8_t i = 0;
+      char c;
+      while ((c = pgm_read_byte(p)) && c != '\n') { if (i < sizeof(buf) - 1) buf[i++] = c; p++; }
+      buf[i] = '\0';
+      if (c) p++;
+      if (hoven_abort) break;
+      if (i) GcodeSuite::process_subcommands_now(buf);
+    }
+    if (hoven_abort) GcodeSuite::process_subcommands_now(F("M140 S0\nM77\nM117 Programma interrotto"));
+    hoven_abort = false;
+  }
+#endif
+
 /**
  * M810_819: Set/execute a G-code macro.
  *
@@ -59,6 +83,15 @@ void GcodeSuite::M810_819() {
     // Execute a macro
     char * const cmd = gcode_macros[index];
     if (strlen(cmd)) process_subcommands_now(cmd);
+    #if ENABLED(HOVEN_PROGRAMS)
+      else switch (index) {
+        case 0: hoven_run(F(HOVEN_PROG_PLA));    break;
+        case 1: hoven_run(F(HOVEN_PROG_PETG));   break;
+        case 2: hoven_run(F(HOVEN_PROG_ABS));    break;
+        case 3: hoven_run(F(HOVEN_PROG_SILICE)); break;
+        default: break;
+      }
+    #endif
   }
 }
 

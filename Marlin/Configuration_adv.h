@@ -3996,7 +3996,7 @@
  * Add G-codes M810-M819 to define and run G-code macros.
  * Macros are not saved to EEPROM.
  */
-//#define GCODE_MACROS
+#define GCODE_MACROS   // Hoven: M810-M813 = programmi forno (vedi HOVEN_PROGRAMS)
 #if ENABLED(GCODE_MACROS)
   #define GCODE_MACROS_SLOTS       5  // Up to 10 may be used
   #define GCODE_MACROS_SLOT_SIZE  50  // Maximum length of a single macro
@@ -4029,19 +4029,25 @@
   #define HOVEN_PROG(T1,T2,T,SEC,MSG,END) "M75\nM117 Riscaldo " #T "C\nM140 S" #T1 "\nM190 S" #T1 "\nM140 S" #T2 "\nM190 S" #T2 "\nM140 S" #T "\nM190 S" #T "\nM0 S" #SEC " " MSG "\nM140 S0\nM77\nM117 " END
 
   #define MAIN_MENU_ITEM_1_DESC "PLA 50C 4h"
-  #define MAIN_MENU_ITEM_1_GCODE HOVEN_PROG(35, 45, 50, 14400, "Essicca PLA 50C 4h", "PLA finito")
+  #define HOVEN_PROGRAMS
+  #define HOVEN_PROG_PLA    HOVEN_PROG(35, 45, 50, 14400, "Essicca PLA 50C 4h", "PLA finito")
+  #define HOVEN_PROG_PETG   HOVEN_PROG(50, 60, 65, 14400, "Essicca PETG 65C 4h", "PETG finito")
+  #define HOVEN_PROG_ABS    HOVEN_PROG(65, 75, 80, 14400, "Essicca ABS 80C 4h", "ABS finito")
+  #define HOVEN_PROG_SILICE HOVEN_PROG(70, 80, 85, 21600, "Rigenera silice 85C", "Silice finita")
+
+  #define MAIN_MENU_ITEM_1_GCODE "M810"
   #define MAIN_MENU_ITEM_1_CONFIRM
 
   #define MAIN_MENU_ITEM_2_DESC "PETG 65C 4h"
-  #define MAIN_MENU_ITEM_2_GCODE HOVEN_PROG(50, 60, 65, 14400, "Essicca PETG 65C 4h", "PETG finito")
+  #define MAIN_MENU_ITEM_2_GCODE "M811"
   #define MAIN_MENU_ITEM_2_CONFIRM
 
   #define MAIN_MENU_ITEM_3_DESC "ABS 80C 4h"
-  #define MAIN_MENU_ITEM_3_GCODE HOVEN_PROG(65, 75, 80, 14400, "Essicca ABS 80C 4h", "ABS finito")
+  #define MAIN_MENU_ITEM_3_GCODE "M812"
   #define MAIN_MENU_ITEM_3_CONFIRM
 
   #define MAIN_MENU_ITEM_4_DESC "Silice 85C 6h"
-  #define MAIN_MENU_ITEM_4_GCODE HOVEN_PROG(70, 80, 85, 21600, "Rigenera silice 85C", "Silice finita")
+  #define MAIN_MENU_ITEM_4_GCODE "M813"
   #define MAIN_MENU_ITEM_4_CONFIRM
 
   #define MAIN_MENU_ITEM_5_DESC "Spegni forno"
