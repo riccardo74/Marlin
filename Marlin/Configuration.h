@@ -552,7 +552,7 @@
 #define TEMP_SENSOR_5 0
 #define TEMP_SENSOR_6 0
 #define TEMP_SENSOR_7 0
-#define TEMP_SENSOR_BED 1
+#define TEMP_SENSOR_BED 1000   // Hoven: termistore tipo 1 ricalibrato sulla zona bobine (vedi Configuration_adv.h)
 #define TEMP_SENSOR_PROBE 0
 #define TEMP_SENSOR_CHAMBER 0
 #define TEMP_SENSOR_COOLER 0
@@ -636,7 +636,7 @@
 #define HEATER_5_MAXTEMP 275
 #define HEATER_6_MAXTEMP 275
 #define HEATER_7_MAXTEMP 275
-#define BED_MAXTEMP     110   // Hoven: fusibile termico RH 115C in serie all'SSR; target max = 110-10 = 100C
+#define BED_MAXTEMP     100   // Hoven: lettura = zona bobine; fusibile RH 115C; target max = 100-10 = 90C
 #define CHAMBER_MAXTEMP  60
 
 /**
@@ -770,9 +770,9 @@
 
   // 120V 250W silicone heater into 4mm borosilicate (MendelMax 1.5+)
   // from FOPDT model - kp=.39 Tp=405 Tdead=66, Tc set to 79.2, aggressive factor of .15 (vs .1, 1, 10)
-  #define DEFAULT_bedKp 7.00   // Hoven: autotune 20-12-2026 (M303 S65), valori prudenti
-  #define DEFAULT_bedKi 0.06
-  #define DEFAULT_bedKd 450.0
+  #define DEFAULT_bedKp 6.30   // Hoven: autotune 20-12-2026, prudenti, scalati /1.108 per la lettura zona bobine
+  #define DEFAULT_bedKi 0.054
+  #define DEFAULT_bedKd 406.0
 
   // FIND YOUR OWN: "M303 E-1 C8 S90" to run autotune on the bed at 90 degreesC for 8 cycles.
 #else
@@ -2409,7 +2409,7 @@
 
 #define PREHEAT_4_LABEL       "Silice"
 #define PREHEAT_4_TEMP_HOTEND   0
-#define PREHEAT_4_TEMP_BED     95
+#define PREHEAT_4_TEMP_BED     85
 #define PREHEAT_4_TEMP_CHAMBER 35
 #define PREHEAT_4_FAN_SPEED     0
 

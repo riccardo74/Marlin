@@ -129,8 +129,10 @@
 
 #if TEMP_SENSOR_BED == 1000
   #define BED_PULLUP_RESISTOR_OHMS        4700 // Pullup resistor
-  #define BED_RESISTANCE_25C_OHMS       100000 // Resistance at 25C
-  #define BED_BETA                        3950 // Beta value
+  // Hoven 20-12-2026: tabella 1 (100k, beta 4092) riscalata con sonda K all'altezza
+  // delle bobine: zona bobine = 1.108 x termistore (punti a 50/65/80C), errore < 0.1C a 40-95C
+  #define BED_RESISTANCE_25C_OHMS       114257 // Resistance at 25C
+  #define BED_BETA                        3852 // Beta value
   #define BED_SH_C_COEFF                     0 // Steinhart-Hart C coefficient
 #endif
 
@@ -4021,25 +4023,25 @@
   #define CUSTOM_MENU_MAIN_SCRIPT_RETURN     // Return to status screen after a script
   #define CUSTOM_MENU_MAIN_ONLY_IDLE         // Only show custom menu when the machine is idle
 
-  // Salita a gradini (fusibile termico 115C): prima fino a T1 = T-12 e attesa,
-  // l'inerzia porta il forno vicino a T senza superarlo; poi ultimo tratto fino a T.
+  // Salita a gradini (fusibile termico 115C): T-15, T-5, poi T (temperature = zona bobine);
+  // ogni gradino si assesta prima del successivo, cosi l'inerzia non porta oltre T.
   // Il timer del programma (M0) parte solo quando il forno e' in temperatura.
-  #define HOVEN_PROG(T1,T,SEC,MSG,END) "M75\nM117 Riscaldo " #T "C\nM140 S" #T1 "\nM190 S" #T1 "\nM140 S" #T "\nM190 S" #T "\nM0 S" #SEC " " MSG "\nM140 S0\nM77\nM117 " END
+  #define HOVEN_PROG(T1,T2,T,SEC,MSG,END) "M75\nM117 Riscaldo " #T "C\nM140 S" #T1 "\nM190 S" #T1 "\nM140 S" #T2 "\nM190 S" #T2 "\nM140 S" #T "\nM190 S" #T "\nM0 S" #SEC " " MSG "\nM140 S0\nM77\nM117 " END
 
   #define MAIN_MENU_ITEM_1_DESC "PLA 50C 4h"
-  #define MAIN_MENU_ITEM_1_GCODE HOVEN_PROG(38, 50, 14400, "Essicca PLA 50C 4h", "PLA finito")
+  #define MAIN_MENU_ITEM_1_GCODE HOVEN_PROG(35, 45, 50, 14400, "Essicca PLA 50C 4h", "PLA finito")
   #define MAIN_MENU_ITEM_1_CONFIRM
 
   #define MAIN_MENU_ITEM_2_DESC "PETG 65C 4h"
-  #define MAIN_MENU_ITEM_2_GCODE HOVEN_PROG(53, 65, 14400, "Essicca PETG 65C 4h", "PETG finito")
+  #define MAIN_MENU_ITEM_2_GCODE HOVEN_PROG(50, 60, 65, 14400, "Essicca PETG 65C 4h", "PETG finito")
   #define MAIN_MENU_ITEM_2_CONFIRM
 
   #define MAIN_MENU_ITEM_3_DESC "ABS 80C 4h"
-  #define MAIN_MENU_ITEM_3_GCODE HOVEN_PROG(68, 80, 14400, "Essicca ABS 80C 4h", "ABS finito")
+  #define MAIN_MENU_ITEM_3_GCODE HOVEN_PROG(65, 75, 80, 14400, "Essicca ABS 80C 4h", "ABS finito")
   #define MAIN_MENU_ITEM_3_CONFIRM
 
-  #define MAIN_MENU_ITEM_4_DESC "Silice 95C 4h"
-  #define MAIN_MENU_ITEM_4_GCODE HOVEN_PROG(83, 95, 14400, "Rigenera silice 95C", "Silice finita")
+  #define MAIN_MENU_ITEM_4_DESC "Silice 85C 6h"
+  #define MAIN_MENU_ITEM_4_GCODE HOVEN_PROG(70, 80, 85, 21600, "Rigenera silice 85C", "Silice finita")
   #define MAIN_MENU_ITEM_4_CONFIRM
 
   #define MAIN_MENU_ITEM_5_DESC "Spegni forno"
