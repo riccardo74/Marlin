@@ -4026,14 +4026,14 @@
   // Salita a gradini (fusibile termico 115C): T-20, T-8, poi T (temperature = zona bobine),
   // con 5 min di assestamento (M0 S300, interrompibile) dopo i gradini intermedi.
   // Il timer del programma (M0) parte solo quando il forno e' in temperatura.
-  #define HOVEN_PROG(T1,T2,T,SEC,MSG,END) "M75\nM117 Riscaldo " #T "C\nM140 S" #T1 "\nM190 S" #T1 "\nM0 S300 Assestamento " #T1 "C\nM140 S" #T2 "\nM190 S" #T2 "\nM0 S300 Assestamento " #T2 "C\nM140 S" #T "\nM190 S" #T "\nM0 S" #SEC " " MSG "\nM140 S0\nM77\nM117 " END
+  #define HOVEN_PROG(T1,T2,T,SEC,MSG,END) "M75\nM117 Riscaldo " #T "C\nM140 S" #T1 "\nM190 S" #T1 "\nM0 S300 Assest. " #T1 "C\nM140 S" #T2 "\nM190 S" #T2 "\nM0 S300 Assest. " #T2 "C\nM140 S" #T "\nM190 S" #T "\nM0 S" #SEC " " MSG "\nM140 S0\nM77\nM117 " END
 
   #define MAIN_MENU_ITEM_1_DESC "PLA 50C 4h"
   #define HOVEN_PROGRAMS
-  #define HOVEN_PROG_PLA    HOVEN_PROG(30, 42, 50, 14400, "Essicca PLA 50C 4h", "PLA finito")
-  #define HOVEN_PROG_PETG   HOVEN_PROG(45, 57, 65, 14400, "Essicca PETG 65C 4h", "PETG finito")
-  #define HOVEN_PROG_ABS    HOVEN_PROG(60, 72, 80, 14400, "Essicca ABS 80C 4h", "ABS finito")
-  #define HOVEN_PROG_SILICE HOVEN_PROG(65, 77, 85, 21600, "Rigenera silice 85C", "Silice finita")
+  #define HOVEN_PROG_PLA    HOVEN_PROG(30, 42, 50, 14400, "Essicco PLA 50C", "PLA finito")
+  #define HOVEN_PROG_PETG   HOVEN_PROG(45, 57, 65, 14400, "Essicco PETG 65C", "PETG finito")
+  #define HOVEN_PROG_ABS    HOVEN_PROG(60, 72, 80, 14400, "Essicco ABS 80C", "ABS finito")
+  #define HOVEN_PROG_SILICE HOVEN_PROG(65, 77, 85, 21600, "Silice 85C", "Silice finita")
 
   #define MAIN_MENU_ITEM_1_GCODE "M810"
   #define MAIN_MENU_ITEM_1_CONFIRM

@@ -27,6 +27,7 @@
 #include "../../gcode.h"
 #include "../../queue.h"
 #include "../../parser.h"
+#include "../../../MarlinCore.h"
 
 char gcode_macros[GCODE_MACROS_SLOTS][GCODE_MACROS_SLOT_SIZE + 1] = {{ 0 }};
 
@@ -35,6 +36,28 @@ char gcode_macros[GCODE_MACROS_SLOTS][GCODE_MACROS_SLOT_SIZE + 1] = {{ 0 }};
   // so they always finish (and switch the heater off) even without a host.
   // M108 (emergency parser) aborts: heater off, timer stopped.
   bool hoven_abort = false;
+
+  // "M0 S<sec> <msg>" lines of a program are timed waits that no "Continue"
+  // (host prompt or LCD click) can skip: only M108 (hoven_abort) ends them early.
+  static void hoven_wait(const char *args) {
+    char *msg;
+    const uint32_t sec = strtoul(args, &msg, 10);
+    while (*msg == ' ') msg++;
+    KEEPALIVE_STATE(IN_PROCESS);
+    const millis_t end_ms = millis() + sec * 1000UL;
+    millis_t next_ms = millis();
+    while (!hoven_abort && PENDING(millis(), end_ms)) {
+      if (ELAPSED(millis(), next_ms)) {
+        next_ms = millis() + 60000UL;
+        const uint32_t left = (end_ms - millis()) / 60000UL + 1;
+        char s[MAX_CMD_SIZE];
+        sprintf_P(s, PSTR("M117 %luh%02lu %s"), (unsigned long)(left / 60), (unsigned long)(left % 60), msg);
+        GcodeSuite::process_subcommands_now(s);
+        SERIAL_ECHOLNPGM("Hoven: ", msg, " - restano ", left, " min");
+      }
+      idle();
+    }
+  }
 
   static void hoven_run(FSTR_P const fprog) {
     hoven_abort = false;
@@ -47,7 +70,8 @@ char gcode_macros[GCODE_MACROS_SLOTS][GCODE_MACROS_SLOT_SIZE + 1] = {{ 0 }};
       buf[i] = '\0';
       if (c) p++;
       if (hoven_abort) break;
-      if (i) GcodeSuite::process_subcommands_now(buf);
+      if (!strncmp_P(buf, PSTR("M0 S"), 4)) hoven_wait(buf + 4);
+      else if (i) GcodeSuite::process_subcommands_now(buf);
     }
     if (hoven_abort) GcodeSuite::process_subcommands_now(F("M140 S0\nM77\nM117 Programma interrotto"));
     hoven_abort = false;
