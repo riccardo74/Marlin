@@ -335,13 +335,15 @@
  * Thermal Protection parameters for the bed are just as above for hotends.
  */
 #if ENABLED(THERMAL_PROTECTION_BED)
-  #define THERMAL_PROTECTION_BED_PERIOD        20 // (seconds)
-  #define THERMAL_PROTECTION_BED_HYSTERESIS     2 // (°C)
+  // Hoven: un forno ha molta inerzia e la porta aperta fa scendere la
+  // temperatura; valori piu' larghi evitano falsi "thermal runaway"
+  #define THERMAL_PROTECTION_BED_PERIOD       120 // (seconds)
+  #define THERMAL_PROTECTION_BED_HYSTERESIS     5 // (°C)
 
   /**
    * As described above, except for the bed (M140/M190/M303).
    */
-  #define WATCH_BED_TEMP_PERIOD                60 // (seconds)
+  #define WATCH_BED_TEMP_PERIOD               120 // (seconds) Hoven: aria + 50% potenza, sale piano
   #define WATCH_BED_TEMP_INCREASE               2 // (°C)
 #endif
 
@@ -2654,7 +2656,7 @@
  * Currently handles M108, M112, M410, M876
  * NOTE: Not yet implemented for all platforms.
  */
-//#define EMERGENCY_PARSER
+#define EMERGENCY_PARSER   // Hoven: M108 da USB interrompe un programma
 
 /**
  * Realtime Reporting (requires EMERGENCY_PARSER)
@@ -4006,33 +4008,39 @@
 // @section custom main menu
 
 // Custom Menu: Main Menu
-//#define CUSTOM_MENU_MAIN
+// Hoven: programmi di riscaldamento a tempo.
+// M75/M77 avviano/fermano il timer (tempo trascorso sul display).
+// M0 S<secondi> mostra il programma e attende: temperatura e protezioni
+// termiche restano attive; un click sulla manopola (o M108 da USB)
+// termina il programma in anticipo. Alla fine il forno si spegne (M140 S0).
+#define CUSTOM_MENU_MAIN
 #if ENABLED(CUSTOM_MENU_MAIN)
-  //#define CUSTOM_MENU_MAIN_TITLE "Custom Commands"
-  #define CUSTOM_MENU_MAIN_SCRIPT_DONE "M117 User Script Done"
+  #define CUSTOM_MENU_MAIN_TITLE "Programmi forno"
+  //#define CUSTOM_MENU_MAIN_SCRIPT_DONE "M117 User Script Done"
   #define CUSTOM_MENU_MAIN_SCRIPT_AUDIBLE_FEEDBACK
-  //#define CUSTOM_MENU_MAIN_SCRIPT_RETURN   // Return to status screen after a script
+  #define CUSTOM_MENU_MAIN_SCRIPT_RETURN     // Return to status screen after a script
   #define CUSTOM_MENU_MAIN_ONLY_IDLE         // Only show custom menu when the machine is idle
 
-  #define MAIN_MENU_ITEM_1_DESC "Home & UBL Info"
-  #define MAIN_MENU_ITEM_1_GCODE "G28\nG29 W"
-  //#define MAIN_MENU_ITEM_1_CONFIRM          // Show a confirmation dialog before this action
+  #define HOVEN_PROG(T,SEC,MSG,END) "M75\nM140 S" #T "\nM0 S" #SEC " " MSG "\nM140 S0\nM77\nM117 " END
 
-  #define MAIN_MENU_ITEM_2_DESC "Preheat for " PREHEAT_1_LABEL
-  #define MAIN_MENU_ITEM_2_GCODE "M140 S" STRINGIFY(PREHEAT_1_TEMP_BED) "\nM104 S" STRINGIFY(PREHEAT_1_TEMP_HOTEND)
-  //#define MAIN_MENU_ITEM_2_CONFIRM
+  #define MAIN_MENU_ITEM_1_DESC "PLA 50C 4h"
+  #define MAIN_MENU_ITEM_1_GCODE HOVEN_PROG(50, 14400, "Essicca PLA 50C 4h", "PLA finito")
+  #define MAIN_MENU_ITEM_1_CONFIRM
 
-  //#define MAIN_MENU_ITEM_3_DESC "Preheat for " PREHEAT_2_LABEL
-  //#define MAIN_MENU_ITEM_3_GCODE "M140 S" STRINGIFY(PREHEAT_2_TEMP_BED) "\nM104 S" STRINGIFY(PREHEAT_2_TEMP_HOTEND)
-  //#define MAIN_MENU_ITEM_3_CONFIRM
+  #define MAIN_MENU_ITEM_2_DESC "PETG 65C 4h"
+  #define MAIN_MENU_ITEM_2_GCODE HOVEN_PROG(65, 14400, "Essicca PETG 65C 4h", "PETG finito")
+  #define MAIN_MENU_ITEM_2_CONFIRM
 
-  //#define MAIN_MENU_ITEM_4_DESC "Heat Bed/Home/Level"
-  //#define MAIN_MENU_ITEM_4_GCODE "M140 S" STRINGIFY(PREHEAT_2_TEMP_BED) "\nG28\nG29"
-  //#define MAIN_MENU_ITEM_4_CONFIRM
+  #define MAIN_MENU_ITEM_3_DESC "ABS 80C 4h"
+  #define MAIN_MENU_ITEM_3_GCODE HOVEN_PROG(80, 14400, "Essicca ABS 80C 4h", "ABS finito")
+  #define MAIN_MENU_ITEM_3_CONFIRM
 
-  //#define MAIN_MENU_ITEM_5_DESC "Home & Info"
-  //#define MAIN_MENU_ITEM_5_GCODE "G28\nM503"
-  //#define MAIN_MENU_ITEM_5_CONFIRM
+  #define MAIN_MENU_ITEM_4_DESC "Silice 110C 3h"
+  #define MAIN_MENU_ITEM_4_GCODE HOVEN_PROG(110, 10800, "Rigenera silice 110C", "Silice finita")
+  #define MAIN_MENU_ITEM_4_CONFIRM
+
+  #define MAIN_MENU_ITEM_5_DESC "Spegni forno"
+  #define MAIN_MENU_ITEM_5_GCODE "M140 S0\nM77\nM117 Forno spento"
 #endif
 
 // @section custom config menu
