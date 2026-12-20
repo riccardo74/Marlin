@@ -636,7 +636,7 @@
 #define HEATER_5_MAXTEMP 275
 #define HEATER_6_MAXTEMP 275
 #define HEATER_7_MAXTEMP 275
-#define BED_MAXTEMP     125   // Hoven: silice a 110C (target max = 125-10 = 115)
+#define BED_MAXTEMP     110   // Hoven: fusibile termico RH 115C in serie all'SSR; target max = 110-10 = 100C
 #define CHAMBER_MAXTEMP  60
 
 /**
@@ -2409,7 +2409,7 @@
 
 #define PREHEAT_4_LABEL       "Silice"
 #define PREHEAT_4_TEMP_HOTEND   0
-#define PREHEAT_4_TEMP_BED    110
+#define PREHEAT_4_TEMP_BED     95
 #define PREHEAT_4_TEMP_CHAMBER 35
 #define PREHEAT_4_FAN_SPEED     0
 

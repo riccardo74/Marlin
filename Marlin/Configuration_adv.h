@@ -4035,8 +4035,8 @@
   #define MAIN_MENU_ITEM_3_GCODE HOVEN_PROG(80, 14400, "Essicca ABS 80C 4h", "ABS finito")
   #define MAIN_MENU_ITEM_3_CONFIRM
 
-  #define MAIN_MENU_ITEM_4_DESC "Silice 110C 3h"
-  #define MAIN_MENU_ITEM_4_GCODE HOVEN_PROG(110, 10800, "Rigenera silice 110C", "Silice finita")
+  #define MAIN_MENU_ITEM_4_DESC "Silice 95C 4h"
+  #define MAIN_MENU_ITEM_4_GCODE HOVEN_PROG(95, 14400, "Rigenera silice 95C", "Silice finita")
   #define MAIN_MENU_ITEM_4_CONFIRM
 
   #define MAIN_MENU_ITEM_5_DESC "Spegni forno"
