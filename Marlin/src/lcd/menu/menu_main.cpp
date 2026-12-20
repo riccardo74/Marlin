@@ -236,6 +236,60 @@ void menu_configuration();
   #endif
 #endif
 
+#if ENABLED(HOVEN_PROGRAMS)
+  // Hoven: start a program at a set time, or so that it ends at a set time (M815)
+  extern bool hoven_active, hoven_clock_ok;
+  uint32_t hoven_now();
+  void hoven_set_clock(const uint32_t sec);
+  void hoven_lcd_abort();
+
+  static uint8_t hv_h = 20, hv_m = 0, hv_ch = 0, hv_cm = 0;
+  static bool hv_end = true;
+
+  static void hv_clock_apply() { hoven_set_clock(hv_ch * 3600UL + hv_cm * 60UL); }
+
+  static void menu_hoven_clock() {
+    START_MENU();
+    BACK_ITEM(MSG_BACK);
+    EDIT_ITEM_F(uint8, F("Ore"), &hv_ch, 0, 23, hv_clock_apply);
+    EDIT_ITEM_F(uint8, F("Minuti"), &hv_cm, 0, 59, hv_clock_apply);
+    END_MENU();
+  }
+
+  static void hv_go(const uint8_t p) {
+    char c[24];
+    sprintf_P(c, PSTR("M815 P%u %c%02u%02u"), p, hv_end ? 'E' : 'A', hv_h, hv_m);
+    queue.inject(c);
+    ui.return_to_status();
+  }
+
+  static void menu_hoven_sched() {
+    char clk[8];
+    if (hoven_clock_ok) {
+      const uint32_t n = hoven_now();
+      sprintf_P(clk, PSTR("%02u:%02u"), unsigned(n / 3600), unsigned(n / 60 % 60));
+    }
+    else
+      strcpy_P(clk, PSTR("--:--"));
+    START_MENU();
+    BACK_ITEM(MSG_MAIN_MENU);
+    STATIC_ITEM_F(F("Ora attuale "), SS_LEFT, clk);
+    SUBMENU_F(F("Regola ora"), []{
+      const uint32_t n = hoven_clock_ok ? hoven_now() : 0;
+      hv_ch = n / 3600; hv_cm = n / 60 % 60;
+      ui.goto_screen(menu_hoven_clock);
+    });
+    EDIT_ITEM_F(bool, F("Orario = fine"), &hv_end);
+    EDIT_ITEM_F(uint8, F("Ora"), &hv_h, 0, 23);
+    EDIT_ITEM_F(uint8, F("Minuti"), &hv_m, 0, 59);
+    ACTION_ITEM_F(F("Avvia PLA 50C 4h"),    []{ hv_go(1); });
+    ACTION_ITEM_F(F("Avvia PETG 65C 4h"),   []{ hv_go(2); });
+    ACTION_ITEM_F(F("Avvia ABS 80C 4h"),    []{ hv_go(3); });
+    ACTION_ITEM_F(F("Avvia Silice 85C 6h"), []{ hv_go(4); });
+    END_MENU();
+  }
+#endif
+
 void menu_main() {
   const bool busy = printingIsActive()
     #if HAS_MEDIA
@@ -357,6 +411,15 @@ void menu_main() {
   #endif
 
   SUBMENU(MSG_CONFIGURATION, menu_configuration);
+
+  #if ENABLED(HOVEN_PROGRAMS)
+    if (hoven_active)
+      SUBMENU_F(F("Annulla programma"), []{
+        MenuItem_confirm::confirm_screen([]{ hoven_lcd_abort(); ui.return_to_status(); }, nullptr, F("Annullare il programma?"));
+      });
+    else if (!busy)
+      SUBMENU_F(F("Programma a orario"), menu_hoven_sched);
+  #endif
 
   #if ENABLED(CUSTOM_MENU_MAIN)
     if (TERN1(CUSTOM_MENU_MAIN_ONLY_IDLE, !busy)) {

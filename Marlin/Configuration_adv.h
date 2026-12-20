@@ -4034,6 +4034,11 @@
   #define HOVEN_PROG_PETG   HOVEN_PROG(45, 57, 65, 14400, "Essicco PETG 65C", "PETG finito")
   #define HOVEN_PROG_ABS    HOVEN_PROG(60, 72, 80, 14400, "Essicco ABS 80C", "ABS finito")
   #define HOVEN_PROG_SILICE HOVEN_PROG(65, 77, 85, 21600, "Silice 85C", "Silice finita")
+  // Programmazione oraria (M815, menu "Programma a orario"): temperatura finale e
+  // mantenimento (s) di ogni programma, da tenere allineati con le righe sopra.
+  // Durata stimata = 10 min di assestamenti + salita (T-15)/3.5 min + mantenimento.
+  #define HOVEN_PROG_TEMPS { 50, 65, 80, 85 }
+  #define HOVEN_PROG_HOLDS { 14400, 14400, 14400, 21600 }
 
   #define MAIN_MENU_ITEM_1_GCODE "M810"
   #define MAIN_MENU_ITEM_1_CONFIRM
